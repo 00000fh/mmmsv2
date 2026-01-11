@@ -1229,6 +1229,24 @@
                 justify-content: center;
             }
         }
+        
+        /* =================== SCROLLBAR HIDING =================== */
+        /* Chrome, Edge, Safari */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+
+        /* Firefox */
+        html {
+            scrollbar-width: none;
+        }
+
+        /* Internet Explorer / old Edge */
+        html {
+            -ms-overflow-style: none;
+        }
+        /* =================== END SCROLLBAR HIDING =================== */
     </style>
 </head>
 
