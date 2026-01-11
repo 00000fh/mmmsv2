@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Schedule - Mentee | MMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            color: #333;
+        }
+
+        /* Sidebar Styles - Consistent with homepage */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-section {
+            padding: 24px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .logo i {
+            font-size: 32px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            overflow: hidden;
+            white-space: nowrap;
+            width: 0;
+            animation: typing 8s ease-in-out infinite;
+        }
+
+        @keyframes typing {
+            0% {
+                width: 0
+            }
+
+            30% {
+                width: 95px
+            }
+
+            80% {
+                width: 95px
+            }
+
+            100% {
+                width: 0
+            }
+        }
+
+        .user-info {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .user-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .user-role {
+            font-size: 13px;
+            opacity: 0.8;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 3px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 20px 0;
+            flex: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 6px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: rgba(255, 255, 255, 0.5);
+            padding-left: 24px;
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-left-color: white;
+        }
+
+        .nav-link i {
+            margin-right: 12px;
+            font-size: 16px;
+            width: 18px;
+            text-align: center;
+        }
+
+        .nav-text {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        /* Logout section at bottom of sidebar */
+        .sidebar-footer {
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logout-item {
+            margin-bottom: 0;
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .logout-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: rgba(255, 255, 255, 0.5);
+            padding-left: 24px;
+        }
+
+        .logout-link i {
+            margin-right: 12px;
+            font-size: 16px;
+            width: 18px;
+            text-align: center;
+        }
+
+        /* Main Content Styles - Consistent spacing with homepage */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            min-height: 100vh;
+            background: #f5f7fa;
+            padding: 24px;
+        }
+
+        /* Updated Content Header with Profile Button */
+        .content-header {
+            background: white;
+            padding: 20px 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-section h1 {
+            font-size: 24px;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .welcome-section p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* Profile Button Styles - Positioned like homepage */
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 58, 143, 0.3);
+        }
+
+        .profile-avatar {
+            width: 40px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        /* Schedule Sections - Consistent spacing */
+        .schedule-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            color: #1a3a8f;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 10px;
+        }
+
+        .status-upcoming { 
+            background: #e8f5e8; 
+            color: #2e7d32; 
+        }
+        .status-completed { 
+            background: #e3f2fd; 
+            color: #1565c0; 
+        }
+
+        /* Activity Cards Grid Layout */
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+            animation: fadeInGrid 0.6s ease-out;
+        }
+
+        @keyframes fadeInGrid {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Activity Card Styles */
+        .activity-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        .activity-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1a3a8f, #0d1b4e);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .activity-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(26, 58, 143, 0.15);
+            border-color: rgba(26, 58, 143, 0.1);
+        }
+
+        .activity-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        /* Card Header */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2d3748;
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .card-badge {
+            flex-shrink: 0;
+        }
+
+        .card-description {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        /* Card Details */
+        .card-details {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .detail-icon {
+            color: #1a3a8f;
+            width: 18px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .detail-label {
+            color: #718096;
+            font-weight: 500;
+            min-width: 70px;
+        }
+
+        .detail-value {
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        /* Card Footer */
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .mentor-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .mentor-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            color: #cbd5e0;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            color: #718096;
+        }
+
+        /* Stagger animation for cards */
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .activity-card {
+            animation: cardSlideIn 0.5s ease-out forwards;
+        }
+
+        .activity-card:nth-child(1) { animation-delay: 0.1s; }
+        .activity-card:nth-child(2) { animation-delay: 0.2s; }
+        .activity-card:nth-child(3) { animation-delay: 0.3s; }
+        .activity-card:nth-child(4) { animation-delay: 0.4s; }
+        .activity-card:nth-child(5) { animation-delay: 0.5s; }
+        .activity-card:nth-child(n+6) { animation-delay: 0.6s; }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .activities-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Table Styles */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 16px;
+            overflow-x: auto;
+        }
+
+        .activity-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 800px;
+        }
+
+        .activity-table th {
+            background: #f8f9ff;
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            color: #2d3748;
+            border-bottom: 2px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .activity-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+            line-height: 1.4;
+            vertical-align: middle;
+        }
+
+        .activity-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status and Badge Styles */
+        .activity-type-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .type-mentoring { 
+            background: #e3f2fd; 
+            color: #1976d2; 
+            border: 1px solid #bbdefb;
+        }
+        .type-workshop { 
+            background: #f3e5f5; 
+            color: #7b1fa2; 
+            border: 1px solid #e1bee7;
+        }
+        .type-seminar { 
+            background: #e8f5e8; 
+            color: #388e3c; 
+            border: 1px solid #c8e6c9;
+        }
+        .type-meeting { 
+            background: #fff3e0; 
+            color: #f57c00; 
+            border: 1px solid #ffe0b2;
+        }
+        .type-other { 
+            background: #f5f5f5; 
+            color: #616161; 
+            border: 1px solid #e0e0e0;
+        }
+
+        .session-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+        
+        .status-upcoming-badge { 
+            background: #e8f5e8; 
+            color: #2e7d32; 
+            border: 1px solid #a5d6a7;
+        }
+        .status-completed-badge { 
+            background: #e3f2fd; 
+            color: #1565c0; 
+            border: 1px solid #90caf9;
+        }
+
+        /* No Activities State */
+        .no-activities {
+            text-align: center;
+            color: #718096;
+            padding: 50px 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .no-activities h2 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: #4a5568;
+        }
+        
+        .no-activities p {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        /* Warning Banner - Consistent spacing */
+        .warning-banner {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffecb3 100%);
+            border: 1px solid #ffd54f;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .warning-icon {
+            width: 50px;
+            height: 50px;
+            background: #ff9800;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .warning-content h3 {
+            color: #e65100;
+            margin-bottom: 8px;
+        }
+
+        .warning-content p {
+            color: #ef6c00;
+            margin: 0;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        /* Zebra striping for better readability */
+        .activity-table tbody tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
+
+        /* Hover effects */
+        .activity-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .activity-table tbody tr:hover {
+            background-color: #f1f5f9;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Responsive Design - Consistent with homepage */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            .main-content {
+                margin-left: 240px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+            }
+            .content-header {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+            .table-container {
+                overflow-x: auto;
+            }
+            .activity-table th,
+            .activity-table td {
+                padding: 12px 10px;
+                font-size: 12px;
+            }
+            .warning-banner {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+
+    <style>
+        /* Chrome, Edge, Safari */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+
+        /* Firefox */
+        html {
+            scrollbar-width: none;
+        }
+
+        /* Internet Explorer / old Edge */
+        html {
+            -ms-overflow-style: none;
+        }
+    </style>
+
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo-section">
+            <div class="logo">
+                <i class="fas fa-hands-helping"></i>
+                <span class="logo-text">MMMS</span>
+            </div>
+        </div>
+
+        <div class="user-info">
+            <div class="user-avatar">
+                {% if mentee.profile_picture %}
+                    <img src="{{ mentee.profile_picture.url }}" alt="Profile Picture" id="sidebarProfilePic">
+                {% else %}
+                    <i class="fas fa-user-graduate"></i>
+                {% endif %}
+            </div>
+            <div class="user-name">{{ mentee.MenteeName }}</div>
+            <div class="user-role">Mentee</div>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{% url 'mentee_homepage' %}" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'view_assigned_mentor' %}" class="nav-link">
+                    <i class="fas fa-user-tie"></i>
+                    <span class="nav-text">My Mentor</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'view_activity_schedules' %}" class="nav-link active">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span class="nav-text">Schedule</span>
+                </a>
+            </li>
+        </ul>
+
+        <!-- Logout section at bottom of sidebar -->
+        <div class="sidebar-footer">
+            <div class="nav-item logout-item">
+                <a href="{% url 'logout' %}" class="logout-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Content Header with Profile Button -->
+        <div class="content-header">
+            <div class="welcome-section">
+                <h1>My Activity Schedule</h1>
+                <p>Stay updated with your mentoring sessions and activities</p>
+            </div>
+            
+            <!-- Profile Button - Only in the header now -->
+            <div class="profile-section">
+                <a href="{% url 'update_personal_info' %}" class="profile-btn">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span>Profile</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Warning Banner for No Mentor -->
+        {% if not mentee.assigned_mentor %}
+        <div class="warning-banner">
+            <div class="warning-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="warning-content">
+                <h3>No Mentor Assigned</h3>
+                <p>You haven't been assigned a mentor yet. You can still view general activities, but mentoring sessions will not be visible until a mentor is assigned.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Upcoming Activities -->
+        <div class="schedule-section">
+            <h2 class="section-title">
+                <i class="fas fa-calendar-plus"></i>
+                Upcoming Activities
+                <span class="status-badge status-upcoming">
+                    <i class="fas fa-rocket"></i> {{ upcoming_activities|length }}
+                </span>
+            </h2>
+            
+            {% if upcoming_activities %}
+            <div class="activities-grid">
+                {% for activity in upcoming_activities %}
+                <div class="activity-card">
+                    <div class="card-header">
+                        <div class="card-title">{{ activity.ActivityName }}</div>
+                        <div class="card-badge">
+                            <span class="activity-type-badge type-{{ activity.ActivityType|lower }}">
+                                <i class="fas fa-{% if activity.ActivityType == 'mentoring' %}handshake{% elif activity.ActivityType == 'workshop' %}tools{% elif activity.ActivityType == 'seminar' %}chalkboard-teacher{% elif activity.ActivityType == 'meeting' %}users{% else %}calendar{% endif %}"></i>
+                                {{ activity.get_ActivityType_display }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    {% if activity.Description %}
+                    <div class="card-description">
+                        {{ activity.Description|truncatewords:15 }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="card-details">
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-calendar"></i>
+                            </div>
+                            <span class="detail-value">{{ activity.Date }}</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <span class="detail-value">{{ activity.StartTime }} - {{ activity.EndTime }}</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <span class="detail-value">{{ activity.Location }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        {% if activity.IsMentoringSession and activity.PrimaryMentor %}
+                        <div class="mentor-info">
+                            <div class="mentor-avatar">{{ activity.PrimaryMentor.MentorName|first|upper }}</div>
+                            <span style="color: #718096; font-size: 13px;">{{ activity.PrimaryMentor.MentorName }}</span>
+                        </div>
+                        {% endif %}
+                        <span class="session-status status-upcoming-badge">
+                            <i class="fas fa-rocket"></i> UPCOMING
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <h3>No Upcoming Activities</h3>
+                <p>No upcoming activities scheduled. Check back later for updates.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Completed Sessions -->
+        <div class="schedule-section">
+            <h2 class="section-title">
+                <i class="fas fa-check-circle"></i>
+                Completed Sessions
+                <span class="status-badge status-completed">
+                    <i class="fas fa-check"></i> {{ completed_activities|length }}
+                </span>
+            </h2>
+            
+            {% if completed_activities %}
+            <div class="activities-grid">
+                {% for activity in completed_activities %}
+                <div class="activity-card">
+                    <div class="card-header">
+                        <div class="card-title">{{ activity.ActivityName }}</div>
+                        <div class="card-badge">
+                            <span class="activity-type-badge type-{{ activity.ActivityType|lower }}">
+                                <i class="fas fa-{% if activity.ActivityType == 'mentoring' %}handshake{% elif activity.ActivityType == 'workshop' %}tools{% elif activity.ActivityType == 'seminar' %}chalkboard-teacher{% elif activity.ActivityType == 'meeting' %}users{% else %}calendar{% endif %}"></i>
+                                {{ activity.get_ActivityType_display }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    {% if activity.Description %}
+                    <div class="card-description">
+                        {{ activity.Description|truncatewords:15 }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="card-details">
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-calendar"></i>
+                            </div>
+                            <span class="detail-value">{{ activity.Date }}</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <span class="detail-value">{{ activity.StartTime }} - {{ activity.EndTime }}</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <span class="detail-value">{{ activity.Location }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        {% if activity.IsMentoringSession and activity.PrimaryMentor %}
+                        <div class="mentor-info">
+                            <div class="mentor-avatar">{{ activity.PrimaryMentor.MentorName|first|upper }}</div>
+                            <span style="color: #718096; font-size: 13px;">{{ activity.PrimaryMentor.MentorName }}</span>
+                        </div>
+                        {% endif %}
+                        <span class="session-status status-completed-badge">
+                            <i class="fas fa-check-circle"></i> COMPLETED
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3>No Completed Sessions</h3>
+                <p>Your completed mentoring sessions and activities will appear here.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Add scroll animations to activity cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all activity cards for animation
+            document.querySelectorAll('.activity-card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+
+            // Add hover ripple effect to cards
+            document.querySelectorAll('.activity-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    ripple.style.position = 'absolute';
+                    ripple.style.borderRadius = '50%';
+                    ripple.style.background = 'rgba(26, 58, 143, 0.6)';
+                    ripple.style.width = ripple.style.height = '20px';
+                    ripple.style.animation = 'ripple 0.6s ease-out';
+                    
+                    const rect = this.getBoundingClientRect();
+                    ripple.style.left = (e.clientX - rect.left - 10) + 'px';
+                    ripple.style.top = (e.clientY - rect.top - 10) + 'px';
+                    
+                    this.appendChild(ripple);
+                    setTimeout(() => ripple.remove(), 600);
+                });
+            });
+
+            // Add ripple animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes ripple {
+                    to {
+                        width: 400px;
+                        height: 400px;
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+
+            // Auto-refresh page every 5 minutes to get updated activities
+            setTimeout(function() {
+                window.location.reload();
+            }, 300000); // 5 minutes
+        });
+    </script>
+
+<!-- Scroll Indicator (Auto-Injected) -->
+<style>
+    @keyframes scroll-bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(10px); }
+    }
+    @keyframes scroll-fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    .scroll-indicator-container {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #9ca3af;
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0;
+        transition: opacity 0.5s ease;
+        display: none;
+    }
+    .scroll-indicator-container.visible {
+        display: block;
+        opacity: 1;
+        animation: scroll-fade-in 1s ease forwards;
+    }
+    .scroll-indicator-icon {
+        width: 1.5rem;
+        height: 2.5rem;
+        border: 2px solid currentColor;
+        border-radius: 9999px;
+        display: flex;
+        justify-content: center;
+        padding-top: 0.5rem;
+        box-sizing: border-box;
+        margin: 0 auto;
+    }
+    .scroll-indicator-dot {
+        width: 0.25rem;
+        height: 0.5rem;
+        background-color: currentColor;
+        border-radius: 9999px;
+        animation: scroll-bounce 2s infinite;
+        animation-delay: 1.5s;
+    }
+</style>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var indicator = document.createElement('div');
+        indicator.className = 'scroll-indicator-container';
+        indicator.innerHTML = '<div class="scroll-indicator-icon"><div class="scroll-indicator-dot"></div></div>';
+        document.body.appendChild(indicator);
+
+        function checkScroll() {
+            var hasScroll = document.documentElement.scrollHeight > window.innerHeight;
+            if (hasScroll && window.scrollY < 100) {
+                indicator.classList.add('visible');
+            } else {
+                indicator.classList.remove('visible');
+            }
+        }
+
+        window.addEventListener('scroll', checkScroll);
+        window.addEventListener('resize', checkScroll);
+        // Initial check
+        setTimeout(checkScroll, 500);
+    });
+</script>
+
+</body>
+</html>

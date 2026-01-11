@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transfer Assignment | MMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Add your existing CSS styles here */
+    </style>
+</head>
+<body>
+    <div class="modal-overlay">
+        <div class="modal-content">
+            <h2 style="color: #1a3a8f; margin-bottom: 25px;">
+                <i class="fas fa-exchange-alt"></i> Transfer Assignment
+            </h2>
+
+            <!-- Current Assignment Info -->
+            <div class="detail-section">
+                <h4>Current Assignment</h4>
+                <p><strong>Mentee:</strong> {{ assignment.mentee.MenteeName }} ({{ assignment.mentee.MenteeID }})</p>
+                <p><strong>Current Mentor:</strong> {{ assignment.mentor.MentorName }} ({{ assignment.mentor.MentorDepartment }})</p>
+                <p><strong>Assigned Since:</strong> {{ assignment.assigned_date|date:"M d, Y" }} ({{ assignment.assigned_date|timesince }} ago)</p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="filter-group" style="margin-bottom: 20px;">
+                    <label for="new_mentor_id"><i class="fas fa-user-tie"></i> Select New Mentor</label>
+                    <select name="new_mentor_id" id="new_mentor_id" class="filter-control" required>
+                        <option value="">Select a mentor...</option>
+                        {% for mentor in available_mentors %}
+                        <option value="{{ mentor.MentorID }}">
+                            {{ mentor.MentorName }} ({{ mentor.MentorDepartment }}) - 
+                            {{ mentor.current_mentees_count }}/{{ mentor.MaxMentees }} mentees
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group" style="margin-bottom: 20px;">
+                    <label for="transfer_notes"><i class="fas fa-sticky-note"></i> Transfer Notes (Optional)</label>
+                    <textarea name="transfer_notes" id="transfer_notes" class="filter-control" 
+                              rows="3" placeholder="Reason for transfer..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 25px;">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-exchange-alt"></i> Confirm Transfer
+                    </button>
+                    <a href="{% url 'assignment_history' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

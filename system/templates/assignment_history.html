@@ -1,0 +1,2616 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment History | MMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            color: #333;
+        }
+
+        /* Sidebar Styles - Consistent Blue Theme */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-section {
+            padding: 24px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .logo i {
+            font-size: 32px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            overflow: hidden;
+            white-space: nowrap;
+            width: 0;
+            animation: typing 8s ease-in-out infinite;
+        }
+
+        @keyframes typing {
+            0% {
+                width: 0
+            }
+
+            30% {
+                width: 95px
+            }
+
+            80% {
+                width: 95px
+            }
+
+            100% {
+                width: 0
+            }
+        }
+
+        .user-info {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .user-role {
+            font-size: 13px;
+            opacity: 0.8;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 3px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 20px 0;
+            flex: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 6px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: rgba(255, 255, 255, 0.5);
+            padding-left: 24px;
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-left-color: white;
+        }
+
+        .nav-link i {
+            margin-right: 12px;
+            font-size: 16px;
+            width: 18px;
+            text-align: center;
+        }
+
+        .nav-text {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        /* Logout section at bottom of sidebar */
+        .sidebar-footer {
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logout-item {
+            margin-bottom: 0;
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .logout-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: rgba(255, 255, 255, 0.5);
+            padding-left: 24px;
+        }
+
+        .logout-link i {
+            margin-right: 12px;
+            font-size: 16px;
+            width: 18px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            min-height: 100vh;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+
+        /* Updated Content Header with Profile Button */
+        .content-header {
+            background: white;
+            padding: 18px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .content-header h1 {
+            font-size: 22px;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .content-header p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        /* Profile Button Styles */
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 58, 143, 0.3);
+        }
+
+        .profile-avatar {
+            width: 40px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 58, 143, 0.3);
+        }
+
+
+
+        /* UPDATED: Controls Section */
+        .controls {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+
+        /* Search bar styling */
+        .search-container {
+            display: flex;
+            align-items: center;
+            background: #f8f9ff;
+            border-radius: 6px;
+            padding: 0 12px;
+            border: 1px solid #e2e8f0;
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+        }
+
+        .search-container i {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            color: #2d3748;
+            outline: none;
+            width: 100%;
+        }
+
+        .search-input::placeholder {
+            color: #a0aec0;
+        }
+
+        /* Status Dropdown Filter */
+        .status-filter-dropdown {
+            position: center;
+            min-width: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+        }
+
+        .status-dropdown-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 10px 14px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            color: #4a5568;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .status-dropdown-toggle:hover {
+            border-color: #1a3a8f;
+            background: #f8f9ff;
+        }
+
+        .status-dropdown-toggle i {
+            font-size: 12px;
+            transition: transform 0.2s ease;
+            margin-left: 16px;
+        }
+
+        .status-dropdown-toggle.active i {
+            transform: rotate(180deg);
+        }
+
+        .status-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            margin-top: 4px;
+            overflow: hidden;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .status-dropdown-menu.show {
+            display: block;
+            animation: dropdownFadeIn 0.2s ease;
+        }
+
+        .status-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 14px;
+            color: #4a5568;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f7fafc;
+        }
+
+        .status-dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-dropdown-item:hover {
+            background: #f8f9ff;
+            color: #1a3a8f;
+        }
+
+        .status-dropdown-item.active {
+            background: #1a3a8f;
+            color: white;
+        }
+
+        .status-dropdown-item i {
+            font-size: 10px;
+            width: 14px;
+            text-align: center;
+        }
+
+        /* Sort Dropdown Styles */
+        .sort-filter-dropdown {
+            position: center;
+            min-width: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sort-dropdown-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 10px 14px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            color: #4a5568;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            height: 42px;
+        }
+
+        .sort-dropdown-toggle:hover {
+            border-color: #1a3a8f;
+            background: #f8f9ff;
+        }
+
+        .sort-dropdown-toggle i {
+            font-size: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .sort-dropdown-toggle.active i.fa-chevron-down {
+            transform: rotate(180deg);
+        }
+
+        .sort-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .sort-dropdown-menu.show {
+            display: block;
+            animation: dropdownFadeIn 0.2s ease;
+        }
+
+        .sort-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            color: #4a5568;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f7fafc;
+        }
+
+        .sort-dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .sort-dropdown-item:hover {
+            background: #f8f9ff;
+            color: #1a3a8f;
+        }
+
+        .sort-dropdown-item.active {
+            background: #1a3a8f;
+            color: white;
+        }
+
+        .sort-dropdown-item i {
+            width: 16px;
+            text-align: center;
+        }
+
+        /* Date input group (moved below for fallback) */
+        .date-input-group {
+            display: flex;
+            align-items: center;
+            background: #f8f9ff;
+            border-radius: 6px;
+            padding: 0 12px;
+            border: 1px solid #e2e8f0;
+            height: 42px;
+        }
+
+        .date-input-group i {
+            color: #718096;
+            font-size: 14px;
+            margin-right: 8px;
+        }
+
+        .date-input {
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            color: #2d3748;
+            outline: none;
+            font-family: inherit;
+        }
+
+        /* Custom Dropdown Styles (Reused from manage_mentees) */
+        .custom-dropdown {
+            position: relative;
+            min-width: 200px;
+        }
+
+        .dropdown-toggle-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 10px 14px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            color: #4a5568;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            height: 42px;
+        }
+
+        .dropdown-toggle-btn:hover {
+            border-color: #1a3a8f;
+            background: #f8f9ff;
+        }
+
+        .dropdown-toggle-btn.active {
+            border-color: #1a3a8f;
+        }
+
+        .dropdown-toggle-btn i.fa-chevron-down {
+            font-size: 12px;
+            transition: transform 0.2s ease;
+            margin-left: 12px;
+        }
+
+        .dropdown-toggle-btn.active i.fa-chevron-down {
+            transform: rotate(180deg);
+        }
+
+        .custom-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            margin-top: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .custom-dropdown-menu.show {
+            display: block;
+            animation: dropdownFadeIn 0.2s ease;
+        }
+
+        @keyframes dropdownFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            color: #4a5568;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f7fafc;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9ff;
+            color: #1a3a8f;
+        }
+
+        .dropdown-item.active {
+            background: #1a3a8f;
+            color: white;
+        }
+
+        /* Status Indicators */
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-indicator.active {
+            background: #38a169;
+        }
+
+        .status-indicator.completed {
+            background: #3182ce;
+        }
+
+        .status-indicator.transferred {
+            background: #d69e2e;
+        }
+
+        .status-indicator.all {
+            background: #718096;
+        }
+
+
+        /* COMPACT Table Styles (assignment-table using mentee-table styles) */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .assignment-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 900px;
+            font-size: 12px;
+        }
+
+        .assignment-table th {
+            background: #f8f9ff;
+            padding: 12px 14px;
+            text-align: left;
+            font-weight: 600;
+            color: #2d3748;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .assignment-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 12px;
+            vertical-align: middle;
+            height: 52px;
+        }
+
+        .assignment-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .assignment-row {
+            transition: all 0.2s ease;
+            cursor: default;
+            /* No row click unless we want it */
+        }
+
+        .assignment-row:hover {
+            background: #f8f9ff;
+        }
+
+        .assignment-table tbody tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
+
+        .assignment-table tbody tr:nth-child(even):hover {
+            background-color: #f8f9ff;
+        }
+
+
+        /* Status Badges - More Compact and matching manage_mentees */
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 10px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .status-active:before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            background: #38a169;
+            border-radius: 50%;
+        }
+
+        .status-completed {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .status-completed:before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            background: #3182ce;
+            border-radius: 50%;
+        }
+
+        .status-transferred {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .status-transferred:before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            background: #d69e2e;
+            border-radius: 50%;
+        }
+
+        /* Action Buttons - Compact */
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 10px;
+            border-radius: 5px;
+        }
+
+        /* Pagination Styles - COMPACT */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 12px 16px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-top: 20px;
+            font-size: 12px;
+        }
+
+        .pagination-info {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 0;
+            border: none;
+            margin: 0;
+            border-top: none;
+            /* Remove old style */
+        }
+
+        .page-btn {
+            padding: 6px 10px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #4a5568;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            min-width: 32px;
+            text-align: center;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: #f8f9ff;
+            border-color: #1a3a8f;
+            color: #1a3a8f;
+        }
+
+        .page-btn.active {
+            background: #1a3a8f;
+            color: white;
+            border-color: #1a3a8f;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f7fafc;
+            color: #a0aec0;
+            border-color: #e2e8f0;
+        }
+
+        .page-ellipsis {
+            padding: 6px 4px;
+            color: #718096;
+        }
+
+        /* Dropdown Backdrops */
+        .dropdown-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99;
+        }
+
+
+        .time-ago {
+            font-size: 11px;
+            color: #718096;
+            margin-top: 1px;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+            padding: 16px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 4px solid #1a3a8f;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+        }
+
+        .detail-value {
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        /* Transfer Modal Styles */
+        .transfer-modal {
+            max-width: 600px;
+        }
+
+        .mentor-option {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mentor-option:hover {
+            border-color: #1a3a8f;
+            background: #f8f9ff;
+        }
+
+        .mentor-option.selected {
+            border-color: #1a3a8f;
+            background: #e8f0ff;
+        }
+
+        /* Delete Confirmation Modal */
+        .delete-modal {
+            max-width: 500px;
+        }
+
+        .warning-text {
+            color: #e53e3e;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Toast Notification Styles */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 400px;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast-success {
+            border-left-color: #38a169;
+        }
+
+        .toast-error {
+            border-left-color: #e53e3e;
+        }
+
+        .toast-info {
+            border-left-color: #3182ce;
+        }
+
+        .toast-warning {
+            border-left-color: #d69e2e;
+        }
+
+        .toast-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .toast-success .toast-icon {
+            color: #38a169;
+        }
+
+        .toast-error .toast-icon {
+            color: #e53e3e;
+        }
+
+        .toast-info .toast-icon {
+            color: #3182ce;
+        }
+
+        .toast-warning .toast-icon {
+            color: #d69e2e;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+            color: #2d3748;
+        }
+
+        .toast-message {
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.4;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            font-size: 14px;
+            color: #718096;
+            cursor: pointer;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .toast-close:hover {
+            background: #f7fafc;
+            color: #2d3748;
+        }
+
+        /* Modal Footer */
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Responsive Design - Consistent with homepage */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+
+            .main-content {
+                margin-left: 240px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+            }
+
+
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .history-section {
+                padding: 16px;
+            }
+
+            .assignment-table th,
+            .assignment-table td {
+                padding: 10px 8px;
+                font-size: 13px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .pagination {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+
+            .detail-row {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+
+            .content-header {
+                flex-direction: column;
+                text-align: center;
+                padding: 16px;
+            }
+
+            /* Toast adjustments for mobile */
+            .toast-container {
+                bottom: 16px;
+                right: 16px;
+                left: 16px;
+                max-width: none;
+            }
+        }
+
+        /* Unified Button System - Enforce Consistency */
+        .btn,
+        .btn-primary,
+        .btn-secondary,
+        .btn-danger,
+        .btn-success,
+        .filter-btn,
+        .action-btn {
+            padding: 0 20px !important;
+            height: 42px !important;
+            /* Fixed height for consistency */
+            line-height: 42px !important;
+            /* Vertical centering */
+            border: none !important;
+            border-radius: 8px !important;
+            cursor: pointer;
+            text-decoration: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            /* Standard icon spacing */
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            transition: all 0.3s ease !important;
+            box-sizing: border-box !important;
+            white-space: nowrap !important;
+            /* Prevent wrapping */
+        }
+
+        /* Specific Button Variants */
+        .btn-success,
+        .btn-primary {
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%) !important;
+            color: white !important;
+        }
+
+        .btn-secondary {
+            background: #718096 !important;
+            color: white !important;
+        }
+
+        .btn-danger {
+            background: #e53e3e !important;
+            color: white !important;
+        }
+
+        /* Filter Buttons - adjustment for border if needed, or standardizing */
+        .filter-btn {
+            background: white !important;
+            color: #1a3a8f !important;
+            border: 2px solid #1a3a8f !important;
+            padding: 0 18px !important;
+            /* 20px - 2px border */
+            line-height: 38px !important;
+            /* 42px - 4px border */
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%) !important;
+            color: white !important;
+            border-color: transparent !important;
+            padding: 0 20px !important;
+            line-height: 42px !important;
+        }
+
+        /* Hover States */
+        .btn:hover,
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-success:hover,
+        .btn-primary:hover,
+        .filter-btn.active:hover {
+            box-shadow: 0 5px 15px rgba(26, 58, 143, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568 !important;
+        }
+
+        .btn-danger:hover {
+            background: #c53030 !important;
+            box-shadow: 0 5px 15px rgba(229, 62, 62, 0.3);
+        }
+
+        /* Disabled State */
+        .btn:disabled,
+        .filter-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Icon Reset */
+        .btn i,
+        .filter-btn i {
+            margin: 0 !important;
+            font-size: 1.1em;
+        }
+    </style>
+
+    <style>
+        /* Chrome, Edge, Safari */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+
+        /* Firefox */
+        html {
+            scrollbar-width: none;
+        }
+
+        /* Internet Explorer / old Edge */
+        html {
+            -ms-overflow-style: none;
+        }
+
+        /* Unified Button System - Enforce Consistency */
+        .btn,
+        .btn-primary,
+        .btn-secondary,
+        .btn-danger,
+        .btn-success,
+        .filter-btn,
+        .action-btn {
+            padding: 0 20px !important;
+            height: 42px !important;
+            /* Fixed height for consistency */
+            line-height: 42px !important;
+            /* Vertical centering */
+            border: none !important;
+            border-radius: 8px !important;
+            cursor: pointer;
+            text-decoration: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            /* Standard icon spacing */
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            transition: all 0.3s ease !important;
+            box-sizing: border-box !important;
+            white-space: nowrap !important;
+            /* Prevent wrapping */
+        }
+
+        /* Specific Button Variants */
+        .btn-success,
+        .btn-primary {
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%) !important;
+            color: white !important;
+        }
+
+        .btn-secondary {
+            background: #718096 !important;
+            color: white !important;
+        }
+
+        .btn-danger {
+            background: #e53e3e !important;
+            color: white !important;
+        }
+
+        /* Filter Buttons - adjustment for border if needed, or standardizing */
+        .filter-btn {
+            background: white !important;
+            color: #1a3a8f !important;
+            border: 2px solid #1a3a8f !important;
+            padding: 0 18px !important;
+            /* 20px - 2px border */
+            line-height: 38px !important;
+            /* 42px - 4px border */
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%) !important;
+            color: white !important;
+            border-color: transparent !important;
+            padding: 0 20px !important;
+            line-height: 42px !important;
+        }
+
+        /* Hover States */
+        .btn:hover,
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-success:hover,
+        .btn-primary:hover,
+        .filter-btn.active:hover {
+            box-shadow: 0 5px 15px rgba(26, 58, 143, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568 !important;
+        }
+
+        .btn-danger:hover {
+            background: #c53030 !important;
+            box-shadow: 0 5px 15px rgba(229, 62, 62, 0.3);
+        }
+
+        /* Disabled State */
+        .btn:disabled,
+        .filter-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Icon Reset */
+        .btn i,
+        .filter-btn i {
+            margin: 0 !important;
+            font-size: 1.1em;
+        }
+
+        /* Status and Badge Styles from Manage Mentees */
+        .status-active {
+            color: #2e7d32;
+            font-weight: 600;
+            background: #e8f5e8;
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-active:before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            background: #38a169;
+            border-radius: 50%;
+        }
+
+        .status-completed {
+            color: #1565c0;
+            font-weight: 600;
+            background: #e3f2fd;
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-completed:before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            background: #3182ce;
+            border-radius: 50%;
+        }
+
+        .status-transferred {
+            color: #c62828;
+            font-weight: 600;
+            background: #ffebee;
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-transferred:before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            background: #e53e3e;
+            border-radius: 50%;
+        }
+
+        .course-badge {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .unassigned-badge {
+            background: #ffebee;
+            color: #c62828;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* COMPACT Table Styles */
+        .mentee-table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .mentee-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 900px;
+            font-size: 12px;
+        }
+
+        .mentee-table th {
+            background: #f8f9ff;
+            padding: 12px 14px;
+            text-align: left;
+            font-weight: 600;
+            color: #2d3748;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .mentee-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 12px;
+            line-height: 1.3;
+            vertical-align: middle;
+            height: 52px;
+        }
+
+        .mentee-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .mentee-table tr:hover td {
+            background-color: #f8f9ff;
+        }
+
+        /* Profile Picture Styles */
+        .profile-picture {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #e2e8f0;
+            background: #f8f9fa;
+        }
+
+        .profile-picture-placeholder {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Action Buttons Coloring */
+        .btn-view {
+            color: #3182ce;
+            border-color: #3182ce;
+        }
+
+        .btn-view:hover {
+            background: #3182ce;
+            color: white;
+        }
+
+        .btn-transfer {
+            color: #38a169;
+            border-color: #38a169;
+        }
+
+        .btn-transfer:hover {
+            background: #38a169;
+            color: white;
+        }
+
+        .btn-delete {
+            color: #e53e3e;
+            border-color: #e53e3e;
+        }
+
+        .btn-delete:hover {
+            background: #e53e3e;
+            color: white;
+        }
+    </style>
+
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo-section">
+            <div class="logo">
+                <i class="fas fa-hands-helping"></i>
+                <span class="logo-text">MMMS</span>
+            </div>
+        </div>
+
+        <div class="user-info">
+            <div class="user-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="user-name">Head of Mentor Mentee</div>
+            <div class="user-role">Administrator</div>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{% url 'head_homepage' %}" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'manage_mentees' %}" class="nav-link">
+                    <i class="fas fa-user-graduate"></i>
+                    <span class="nav-text">Mentee Records</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'manage_mentors' %}" class="nav-link">
+                    <i class="fas fa-user-tie"></i>
+                    <span class="nav-text">Mentor Records</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'mentor_assignments' %}" class="nav-link active">
+                    <i class="fas fa-users"></i>
+                    <span class="nav-text">Mentor Assignments</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'mentor_mentee_activities' %}" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span class="nav-text">Activities</span>
+                </a>
+            </li>
+        </ul>
+
+        <!-- Logout section at bottom of sidebar -->
+        <div class="sidebar-footer">
+            <div class="nav-item logout-item">
+                <a href="{% url 'logout' %}" class="logout-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Content Header with Profile Button -->
+        <div class="content-header">
+            <div>
+                <h1>Assignment Records</h1>
+                <p>Track all mentor-mentee assignments, transfers, and completions with detailed audit trail</p>
+            </div>
+            <div class="profile-section">
+
+            </div>
+        </div>
+
+
+
+        <!-- Controls Section -->
+        <div class="controls">
+            <!-- Search bar -->
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" class="search-input" id="searchInput"
+                    placeholder="Search by ID, Name, Course, or Mentor" onkeyup="filterAssignments()">
+            </div>
+
+            <!-- Status Dropdown Filter -->
+            <div class="status-filter-dropdown" id="statusFilterDropdown">
+                <form method="get" id="filterForm" style="display: contents;">
+                    <input type="hidden" name="status" id="statusInput" value="{{ request.GET.status|default:'' }}">
+                    <button type="button" class="status-dropdown-toggle" id="statusDropdownToggle"
+                        onclick="toggleStatusDropdown(event)">
+                        <span id="currentStatusLabel">
+                            {% if request.GET.status == 'active' %}
+                            <span class="status-indicator active"></span> Active
+                            {% elif request.GET.status == 'completed' %}
+                            <span class="status-indicator completed"></span> Completed
+                            {% elif request.GET.status == 'transferred' %}
+                            <span class="status-indicator transferred"></span> Transferred
+                            {% else %}
+                            <span class="status-indicator all"></span> All Status
+                            {% endif %}
+                        </span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="status-dropdown-menu" id="statusDropdownMenu">
+                        <div class="status-dropdown-item {% if not request.GET.status %}active{% endif %}"
+                            onclick="selectStatus('', 'All Status')">
+                            <span class="status-indicator all"></span> All Status
+                            {% if not request.GET.status %}<i class="fas fa-check"
+                                style="margin-left: auto;"></i>{%endif%}
+                        </div>
+                        <div class="status-dropdown-item {% if request.GET.status == 'active' %}active{% endif %}"
+                            onclick="selectStatus('active', 'Active')">
+                            <span class="status-indicator active"></span> Active
+                            {% if request.GET.status == 'active' %}<i class="fas fa-check"
+                                style="margin-left: auto;"></i>{% endif %}
+                        </div>
+                        <div class="status-dropdown-item {% if request.GET.status == 'completed' %}active{% endif %}"
+                            onclick="selectStatus('completed', 'Completed')">
+                            <span class="status-indicator completed"></span> Completed
+                            {% if request.GET.status == 'completed' %}<i class="fas fa-check"
+                                style="margin-left: auto;"></i>{% endif %}
+                        </div>
+                        <div class="status-dropdown-item {% if request.GET.status == 'transferred' %}active{% endif %}"
+                            onclick="selectStatus('transferred', 'Transferred')">
+                            <span class="status-indicator transferred"></span> Transferred
+                            {% if request.GET.status == 'transferred' %}<i class="fas fa-check"
+                                style="margin-left: auto;"></i>{% endif %}
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sort Dropdown -->
+            <div class="sort-filter-dropdown" id="sortFilterDropdown">
+                <button type="button" class="sort-dropdown-toggle" id="sortDropdownToggle"
+                    onclick="toggleSortDropdown(event)">
+                    <span id="currentSortLabel">
+                        <i class="fas fa-calendar-plus"></i> Latest Created
+                    </span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="sort-dropdown-menu" id="sortDropdownMenu">
+                    <div class="sort-dropdown-item active" data-sort="latest"
+                        onclick="selectSort('latest', 'Latest Created')">
+                        <i class="fas fa-calendar-plus"></i> Latest Created
+                        <i class="fas fa-check" style="margin-left: auto;"></i>
+                    </div>
+                    <div class="sort-dropdown-item" data-sort="oldest" onclick="selectSort('oldest', 'Oldest Created')">
+                        <i class="fas fa-calendar-minus"></i> Oldest Created
+                    </div>
+                    <div class="sort-dropdown-item" data-sort="mentor_asc"
+                        onclick="selectSort('mentor_asc', 'Mentor (A-Z)')">
+                        <i class="fas fa-sort-alpha-down"></i> Mentor (A-Z)
+                    </div>
+                    <div class="sort-dropdown-item" data-sort="mentor_desc"
+                        onclick="selectSort('mentor_desc', 'Mentor (Z-A)')">
+                        <i class="fas fa-sort-alpha-up"></i> Mentor (Z-A)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignment History Table -->
+        {% if assignments %}
+        <div class="mentee-table-container">
+            <table class="mentee-table">
+                <thead>
+                    <tr>
+                        <th></th> <!-- Profile Picture Column -->
+                        <th>Mentee ID</th>
+                        <th>Name</th>
+                        <th>Course</th>
+                        <th>Semester</th>
+                        <th>Assigned Mentor</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for assignment in assignments %}
+                    <tr class="assignment-row">
+                        <!-- Profile Picture Column -->
+                        <td>
+                            {% if assignment.mentee.profile_picture %}
+                            <img src="{{ assignment.mentee.profile_picture.url }}"
+                                alt="{{ assignment.mentee.MenteeName }}" class="profile-picture">
+                            {% else %}
+                            <div class="profile-picture-placeholder">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ assignment.mentee.MenteeID }}</strong></td>
+                        <td>{{ assignment.mentee.MenteeName }}</td>
+                        <td>
+                            <span class="course-badge">{{ assignment.mentee.get_course_full_name }}</span>
+                        </td>
+                        <td>{{ assignment.mentee.MenteeSemester }}</td>
+                        <td>{{ assignment.mentor.MentorName }}</td>
+                        <td>
+                            <span class="status-{{ assignment.assignment_status }}">
+                                {{ assignment.assignment_status|title }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-outline btn-sm view-details btn-view"
+                                    data-assignment-id="{{ assignment.assignment_id }}"
+                                    data-mentor-name="{{ assignment.mentor.MentorName }}"
+                                    data-mentor-id="{{ assignment.mentor.MentorID }}"
+                                    data-mentor-department="{{ assignment.mentor.MentorDepartment }}"
+                                    data-mentor-email="{{ assignment.mentor.MentorEmail }}"
+                                    data-mentee-name="{{ assignment.mentee.MenteeName }}"
+                                    data-mentee-id="{{ assignment.mentee.MenteeID }}"
+                                    data-mentee-course="{{ assignment.mentee.MenteeCourse }}"
+                                    data-mentee-semester="{{ assignment.mentee.MenteeSemester }}"
+                                    data-mentee-gender="{{ assignment.mentee.MenteeGender }}"
+                                    data-mentee-email="{{ assignment.mentee.MenteeEmail }}"
+                                    data-assigned-date="{{ assignment.assigned_date|date:'M d, Y' }}"
+                                    data-assigned-by="{% if assignment.assigned_by %}{{ assignment.assigned_by.get_full_name|default:assignment.assigned_by.username }}{% else %}System (Auto-Assign){% endif %}"
+                                    data-status="{{ assignment.assignment_status }}"
+                                    data-notes="{{ assignment.notes|default:'No notes' }}">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                {% if assignment.assignment_status == 'active' %}
+                                <button class="btn btn-outline btn-sm transfer-assignment btn-transfer" title="Transfer"
+                                    data-assignment-id="{{ assignment.assignment_id }}"
+                                    data-mentee-name="{{ assignment.mentee.MenteeName }}"
+                                    data-mentor-name="{{ assignment.mentor.MentorName }}"
+                                    data-current-mentor-id="{{ assignment.mentor.MentorID }}"
+                                    data-mentee-course="{{ assignment.mentee.MenteeCourse }}">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                                {% endif %}
+                                <button class="btn btn-outline-danger btn-sm delete-assignment btn-delete"
+                                    title="Delete" data-assignment-id="{{ assignment.assignment_id }}"
+                                    data-mentor-name="{{ assignment.mentor.MentorName }}"
+                                    data-mentee-name="{{ assignment.mentee.MenteeName }}"
+                                    data-status="{{ assignment.assignment_status }}">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing {{ assignments.start_index }} - {{ assignments.end_index }} of {{ paginator.count }} assignments
+            </div>
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                <a href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
+                    class="page-btn" title="First Page">
+                    <i class="fas fa-angle-double-left"></i>
+                </a>
+                <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
+                    class="page-btn" title="Previous Page">
+                    <i class="fas fa-angle-left"></i>
+                </a>
+                {% else %}
+                <button class="page-btn" disabled><i class="fas fa-angle-double-left"></i></button>
+                <button class="page-btn" disabled><i class="fas fa-angle-left"></i></button>
+                {% endif %}
+
+                {% for num in paginator.page_range %}
+                {% if page_obj.number == num %}
+                <span class="page-btn active">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %} <a
+                    href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
+                    class="page-btn">
+                    {{ num }}
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
+                        class="page-btn" title="Next Page">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                    <a href="?page={{ paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
+                        class="page-btn" title="Last Page">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                    {% else %}
+                    <button class="page-btn" disabled><i class="fas fa-angle-right"></i></button>
+                    <button class="page-btn" disabled><i class="fas fa-angle-double-right"></i></button>
+                    {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="no-data">
+            <i class="fas fa-clipboard-list" style="font-size: 48px; color: #cbd5e0; margin-bottom: 16px;"></i>
+            <h3>No Assignment Records Found</h3>
+            <p>Try adjusting your filters or search criteria.</p>
+            <a href="{% url 'assignment_history' %}" class="btn btn-primary">
+                View All Assignments
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Assignment Details Modal -->
+    <div class="modal-overlay" id="detailsModal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #1a3a8f; font-size: 20px;">
+                    <i class="fas fa-info-circle"></i> Assignment Details
+                </h2>
+                <button id="closeDetailsModal"
+                    style="background: none; border: none; font-size: 20px; cursor: pointer; color: #718096;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="detail-section">
+                <h3 style="color: #2d3748; margin-bottom: 12px; font-size: 16px;">
+                    <i class="fas fa-link"></i> Assignment Information
+                </h3>
+                <div class="detail-row">
+                    <div class="detail-label">Assignment ID:</div>
+                    <div class="detail-value" id="detailAssignmentId">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Status:</div>
+                    <div class="detail-value" id="detailStatus">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Assigned Date:</div>
+                    <div class="detail-value" id="detailAssignedDate">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Assigned By:</div>
+                    <div class="detail-value" id="detailAssignedBy">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Notes:</div>
+                    <div class="detail-value" id="detailNotes">-</div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3 style="color: #2d3748; margin-bottom: 12px; font-size: 16px;">
+                    <i class="fas fa-user-tie"></i> Mentor Information
+                </h3>
+                <div class="detail-row">
+                    <div class="detail-label">Mentor Name:</div>
+                    <div class="detail-value" id="detailMentorName">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Mentor ID:</div>
+                    <div class="detail-value" id="detailMentorId">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Department:</div>
+                    <div class="detail-value" id="detailMentorDept">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Email:</div>
+                    <div class="detail-value" id="detailMentorEmail">-</div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3 style="color: #2d3748; margin-bottom: 12px; font-size: 16px;">
+                    <i class="fas fa-user-graduate"></i> Mentee Information
+                </h3>
+                <div class="detail-row">
+                    <div class="detail-label">Mentee Name:</div>
+                    <div class="detail-value" id="detailMenteeName">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Mentee ID:</div>
+                    <div class="detail-value" id="detailMenteeId">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Course:</div>
+                    <div class="detail-value" id="detailMenteeCourse">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Semester:</div>
+                    <div class="detail-value" id="detailMenteeSemester">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Gender:</div>
+                    <div class="detail-value" id="detailMenteeGender">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Email:</div>
+                    <div class="detail-value" id="detailMenteeEmail">-</div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="closeDetailsBtn">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transfer Assignment Modal -->
+    <div class="modal-overlay" id="transferModal">
+        <div class="modal-content transfer-modal">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #1a3a8f; font-size: 20px;">
+                    <i class="fas fa-exchange-alt"></i> Transfer Assignment
+                </h2>
+                <button id="closeTransferModal"
+                    style="background: none; border: none; font-size: 20px; cursor: pointer; color: #718096;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="detail-section">
+                <h3 style="color: #2d3748; margin-bottom: 12px; font-size: 16px;">
+                    Current Assignment
+                </h3>
+                <p><strong>Mentee:</strong> <span id="transferMenteeName">-</span></p>
+                <p><strong>Current Mentor:</strong> <span id="transferCurrentMentor">-</span></p>
+                <p><strong>Course:</strong> <span id="transferMenteeCourse">-</span></p>
+            </div>
+
+            <form id="transferForm" method="POST" action="">
+                {% csrf_token %}
+                <input type="hidden" name="assignment_id" id="transferAssignmentId"
+                    value="{{ assignment.assignment_id }}">
+
+                <div class="filter-group">
+                    <label for="newMentorSelect">
+                        <i class="fas fa-user-tie"></i> Select New Mentor
+                    </label>
+                    <select name="new_mentor_id" id="newMentorSelect" class="filter-control" required>
+                        <option value="">Choose a mentor...</option>
+                        {% for mentor in mentors %}
+                        <option value="{{ mentor.MentorID }}" data-department="{{ mentor.MentorDepartment }}"
+                            data-available="{{ mentor.vacancy_count }}">
+                            {{ mentor.MentorName }} ({{ mentor.MentorDepartment }}) - {{ mentor.vacancy_count }} slots
+                            available
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="transferNotes">
+                        <i class="fas fa-sticky-note"></i> Transfer Notes (Optional)
+                    </label>
+                    <textarea name="transfer_notes" id="transferNotes" class="filter-control" rows="3"
+                        placeholder="Reason for transfer..."></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelTransferBtn">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-exchange-alt"></i> Transfer Assignment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Assignment Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-content delete-modal">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #e53e3e; font-size: 20px;">
+                    <i class="fas fa-exclamation-triangle"></i> Delete Assignment
+                </h2>
+                <button id="closeDeleteModal"
+                    style="background: none; border: none; font-size: 20px; cursor: pointer; color: #718096;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="detail-section">
+                <h3 style="color: #2d3748; margin-bottom: 12px; font-size: 16px;">
+                    Confirm Deletion
+                </h3>
+                <p>Are you sure you want to delete the assignment between <strong id="deleteMentorName">-</strong> and
+                    <strong id="deleteMenteeName">-</strong>?
+                </p>
+                <p class="warning-text">
+                    <i class="fas fa-exclamation-circle"></i>
+                    This action cannot be undone. All assignment history will be permanently removed from the system.
+                </p>
+                <p><strong>Status:</strong> <span id="deleteAssignmentStatus">-</span></p>
+            </div>
+
+            <form id="deleteForm" method="POST" action="{% url 'delete_assignment' 0 %}">
+                {% csrf_token %}
+                <input type="hidden" name="assignment_id" id="deleteAssignmentId">
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash-alt"></i> Delete Assignment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Toast notification system
+        function showToast(title, message, type = 'success') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toastId = 'toast-' + Date.now();
+
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.id = toastId;
+
+            // Set icon based on type
+            let iconClass = 'fa-check-circle';
+            if (type === 'error') iconClass = 'fa-exclamation-circle';
+            if (type === 'info') iconClass = 'fa-info-circle';
+            if (type === 'warning') iconClass = 'fa-exclamation-triangle';
+
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="fas ${iconClass}"></i>
+                </div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" onclick="closeToast('${toastId}')">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+
+            toastContainer.appendChild(toast);
+
+            // Show toast with animation
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                closeToast(toastId);
+            }, 5000);
+        }
+
+        function closeToast(toastId) {
+            const toast = document.getElementById(toastId);
+            if (toast) {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const detailsModal = document.getElementById('detailsModal');
+            const transferModal = document.getElementById('transferModal');
+            const deleteModal = document.getElementById('deleteModal');
+
+            // Details Modal Functions
+            const viewDetailsButtons = document.querySelectorAll('.view-details');
+            const closeDetailsModal = document.getElementById('closeDetailsModal');
+            const closeDetailsBtn = document.getElementById('closeDetailsBtn');
+
+            viewDetailsButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    // Populate details with data from button attributes
+                    document.getElementById('detailAssignmentId').textContent = this.getAttribute('data-assignment-id');
+                    document.getElementById('detailMentorName').textContent = this.getAttribute('data-mentor-name');
+                    document.getElementById('detailMentorId').textContent = this.getAttribute('data-mentor-id');
+                    document.getElementById('detailMentorDept').textContent = this.getAttribute('data-mentor-department');
+                    document.getElementById('detailMentorEmail').textContent = this.getAttribute('data-mentor-email');
+                    document.getElementById('detailMenteeName').textContent = this.getAttribute('data-mentee-name');
+                    document.getElementById('detailMenteeId').textContent = this.getAttribute('data-mentee-id');
+                    document.getElementById('detailMenteeCourse').textContent = this.getAttribute('data-mentee-course');
+                    document.getElementById('detailMenteeSemester').textContent = this.getAttribute('data-mentee-semester');
+                    document.getElementById('detailMenteeGender').textContent = this.getAttribute('data-mentee-gender');
+                    document.getElementById('detailMenteeEmail').textContent = this.getAttribute('data-mentee-email');
+                    document.getElementById('detailAssignedDate').textContent = this.getAttribute('data-assigned-date');
+
+                    // Handle assigned_by field (might be None for auto-assignments)
+                    const assignedBy = this.getAttribute('data-assigned-by') || 'System (Auto-Assign)';
+                    document.getElementById('detailAssignedBy').textContent = assignedBy;
+
+                    document.getElementById('detailStatus').textContent = this.getAttribute('data-status');
+                    document.getElementById('detailNotes').textContent = this.getAttribute('data-notes');
+
+                    // Show the modal
+                    detailsModal.style.display = 'flex';
+                });
+            });
+
+            // Close details modal
+            function closeDetailsModalFunc() {
+                detailsModal.style.display = 'none';
+            }
+
+            closeDetailsModal.addEventListener('click', closeDetailsModalFunc);
+            closeDetailsBtn.addEventListener('click', closeDetailsModalFunc);
+
+            // Transfer Modal Functions
+            const transferButtons = document.querySelectorAll('.transfer-assignment');
+            const closeTransferModal = document.getElementById('closeTransferModal');
+            const cancelTransferBtn = document.getElementById('cancelTransferBtn');
+            const transferForm = document.getElementById('transferForm');
+
+            // Store the URL pattern from Django - FIXED: remove '0' from the pattern
+            const TRANSFER_URL_PATTERN = "{% url 'transfer_assignment' 0 %}";
+
+            transferButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const assignmentId = this.getAttribute('data-assignment-id');
+
+                    // Build the URL CORRECTLY - make sure assignmentId is valid
+                    if (!assignmentId) {
+                        console.error('No assignment ID found!');
+                        showToast('Error', 'No assignment ID found.', 'error');
+                        return;
+                    }
+
+                    // The URL pattern should end with the ID
+                    const transferUrl = TRANSFER_URL_PATTERN.replace('0', assignmentId);
+
+                    // Set form action
+                    transferForm.action = transferUrl;
+
+                    // Populate other fields
+                    document.getElementById('transferAssignmentId').value = assignmentId;
+                    document.getElementById('transferMenteeName').textContent = this.getAttribute('data-mentee-name');
+                    document.getElementById('transferCurrentMentor').textContent = this.getAttribute('data-mentor-name');
+                    document.getElementById('transferMenteeCourse').textContent = this.getAttribute('data-mentee-course');
+
+                    const currentMentorId = this.getAttribute('data-current-mentor-id');
+
+                    // Reset and disable current mentor in select
+                    const mentorSelect = document.getElementById('newMentorSelect');
+                    Array.from(mentorSelect.options).forEach(option => {
+                        // Reset any previously disabled options
+                        option.disabled = false;
+                        if (option.textContent.includes(' (Current Mentor)')) {
+                            option.textContent = option.textContent.replace(' (Current Mentor)', '');
+                        }
+
+                        // Disable current mentor
+                        if (option.value === currentMentorId) {
+                            option.disabled = true;
+                            option.textContent += ' (Current Mentor)';
+                        }
+                    });
+
+                    // Show the modal
+                    transferModal.style.display = 'flex';
+                });
+            });
+
+            // Close transfer modal
+            function closeTransferModalFunc() {
+                transferModal.style.display = 'none';
+                // Reset form
+                transferForm.reset();
+                // Re-enable all options and reset text
+                const mentorSelect = document.getElementById('newMentorSelect');
+                Array.from(mentorSelect.options).forEach(option => {
+                    option.disabled = false;
+                    // Remove the "(Current Mentor)" text if it was added
+                    if (option.textContent.includes(' (Current Mentor)')) {
+                        option.textContent = option.textContent.replace(' (Current Mentor)', '');
+                    }
+                });
+            }
+
+            closeTransferModal.addEventListener('click', closeTransferModalFunc);
+            cancelTransferBtn.addEventListener('click', closeTransferModalFunc);
+
+            // Delete Modal Functions
+            const deleteButtons = document.querySelectorAll('.delete-assignment');
+            const closeDeleteModal = document.getElementById('closeDeleteModal');
+            const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+            const deleteForm = document.getElementById('deleteForm');
+
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const assignmentId = this.getAttribute('data-assignment-id');
+                    const mentorName = this.getAttribute('data-mentor-name');
+                    const menteeName = this.getAttribute('data-mentee-name');
+                    const status = this.getAttribute('data-status');
+
+                    // Populate delete form
+                    document.getElementById('deleteAssignmentId').value = assignmentId;
+                    document.getElementById('deleteMentorName').textContent = mentorName;
+                    document.getElementById('deleteMenteeName').textContent = menteeName;
+                    document.getElementById('deleteAssignmentStatus').textContent = status;
+
+                    // Update form action URL
+                    deleteForm.action = "{% url 'delete_assignment' 0 %}".replace('0', assignmentId);
+
+                    // Show the modal
+                    deleteModal.style.display = 'flex';
+                });
+            });
+
+            // Close delete modal
+            function closeDeleteModalFunc() {
+                deleteModal.style.display = 'none';
+            }
+
+            closeDeleteModal.addEventListener('click', closeDeleteModalFunc);
+            cancelDeleteBtn.addEventListener('click', closeDeleteModalFunc);
+
+            // Handle form submissions
+            transferForm.addEventListener('submit', function (e) {
+                const submitBtn = this.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Transferring...';
+                submitBtn.disabled = true;
+
+                // Show toast notification
+                const mentorName = document.getElementById('transferCurrentMentor').textContent;
+                const menteeName = document.getElementById('transferMenteeName').textContent;
+                showToast('Transferring', `Moving ${menteeName} from ${mentorName}...`, 'info');
+            });
+
+            deleteForm.addEventListener('submit', function (e) {
+                const submitBtn = this.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+                submitBtn.disabled = true;
+
+                // Show confirmation toast
+                const mentorName = document.getElementById('deleteMentorName').textContent;
+                const menteeName = document.getElementById('deleteMenteeName').textContent;
+                showToast('Deleting...', `Removing assignment between ${mentorName} and ${menteeName}`, 'warning');
+            });
+
+            // Close modals when clicking outside
+            window.addEventListener('click', function (e) {
+                if (e.target === detailsModal) {
+                    closeDetailsModalFunc();
+                }
+                if (e.target === transferModal) {
+                    closeTransferModalFunc();
+                }
+                if (e.target === deleteModal) {
+                    closeDeleteModalFunc();
+                }
+            });
+
+            // Profile button functionality
+            document.querySelector('.profile-btn').addEventListener('click', function () {
+                showToast('Profile', 'Profile page would open here!', 'info');
+            });
+
+            // Show toast notifications for Django messages
+            {% if messages %}
+            {% for message in messages %}
+            let toastType = '{{ message.tags }}';
+            if (toastType === 'error') {
+                toastType = 'error';
+            } else if (toastType === 'warning') {
+                toastType = 'warning';
+            } else if (toastType === 'info') {
+                toastType = 'info';
+            } else {
+                toastType = 'success';
+            }
+
+            showToast(
+                '{{ message.tags|title }}',
+                '{{ message }}',
+                toastType
+            );
+            {% endfor %}
+            {% endif %}
+
+            // Show toast for filter actions
+            const filterForm = document.getElementById('filterForm');
+            const applyFilterBtn = filterForm.querySelector('button[type="submit"]');
+
+            applyFilterBtn.addEventListener('click', function () {
+                // Check if any filters are applied
+                const mentorSelect = document.getElementById('mentor');
+                const statusSelect = document.getElementById('status');
+                const dateFrom = document.getElementById('date_from');
+                const dateTo = document.getElementById('date_to');
+
+                let filterCount = 0;
+                if (mentorSelect.value) filterCount++;
+                if (statusSelect.value) filterCount++;
+                if (dateFrom.value) filterCount++;
+                if (dateTo.value) filterCount++;
+
+                if (filterCount > 0) {
+                    showToast('Applying Filters', `Applying ${filterCount} filter${filterCount > 1 ? 's' : ''}...`, 'info');
+                }
+            });
+
+            // Reset filters toast
+            const resetBtn = document.querySelector('a[href="{% url 'assignment_history' %}"]');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function (e) {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const hasFilters = urlParams.toString().length > 0;
+
+                    if (hasFilters) {
+                        showToast('Filters Reset', 'All filters have been cleared.', 'info');
+                    }
+                });
+            }
+        });
+
+        // Dropdown Functions
+        function toggleMentorDropdown(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('mentorDropdownMenu');
+            const btn = event.currentTarget;
+            const isVisible = menu.classList.contains('show');
+
+            closeAllDropdowns();
+
+            if (!isVisible) {
+                menu.classList.add('show');
+                btn.classList.add('active');
+            }
+        }
+
+        function toggleStatusDropdown(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('statusDropdownMenu');
+            const btn = event.currentTarget;
+            const isVisible = menu.classList.contains('show');
+
+            closeAllDropdowns();
+
+            if (!isVisible) {
+                menu.classList.add('show');
+                btn.classList.add('active');
+            }
+        }
+
+        function toggleSortDropdown(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('sortDropdownMenu');
+            const btn = event.currentTarget;
+            const isVisible = menu.classList.contains('show');
+
+            closeAllDropdowns();
+
+            if (!isVisible) {
+                menu.classList.add('show');
+                btn.classList.add('active');
+            }
+        }
+
+        function closeAllDropdowns() {
+            // Close all dropdown menus
+            document.querySelectorAll('.custom-dropdown-menu, .status-dropdown-menu, .sort-dropdown-menu').forEach(menu => {
+                menu.classList.remove('show');
+            });
+            // Remove active class from all toggles
+            document.querySelectorAll('.dropdown-toggle-btn, .status-dropdown-toggle, .sort-dropdown-toggle').forEach(btn => {
+                btn.classList.remove('active');
+            });
+        }
+
+        function selectMentor(id, name) {
+            document.getElementById('mentorInput').value = id;
+            document.getElementById('filterForm').submit();
+        }
+
+        function selectStatus(value, label) {
+            document.getElementById('statusInput').value = value;
+            document.getElementById('filterForm').submit();
+        }
+
+        function selectSort(sortValue, label) {
+            // Find all rows and sort client-side
+            const table = document.querySelector('.assignment-table tbody');
+            if (!table) return;
+
+            const rows = Array.from(table.querySelectorAll('tr'));
+
+            // Sort logic would go here (client-side sorting)
+            // For now, just update the UI and close dropdown
+            document.getElementById('currentSortLabel').innerHTML = `<i class="fas fa-calendar-plus"></i> ${label}`;
+
+            // Update active state
+            document.querySelectorAll('.sort-dropdown-item').forEach(item => {
+                item.classList.remove('active');
+                item.querySelector('.fa-check')?.remove();
+            });
+
+            const activeItem = document.querySelector(`.sort-dropdown-item[data-sort="${sortValue}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+                activeItem.innerHTML += '<i class="fas fa-check" style="margin-left: auto;"></i>';
+            }
+
+            closeAllDropdowns();
+        }
+
+        function filterAssignments() {
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('.assignment-table tbody tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchInput)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Close dropdowns on outside click
+        window.addEventListener('click', function () {
+            closeAllDropdowns();
+        });
+    </script>
+
+    <!-- Scroll Indicator (Auto-Injected) -->
+    <style>
+        @keyframes scroll-bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(10px);
+            }
+        }
+
+        @keyframes scroll-fade-in {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .scroll-indicator-container {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #9ca3af;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            display: none;
+        }
+
+        .scroll-indicator-container.visible {
+            display: block;
+            opacity: 1;
+            animation: scroll-fade-in 1s ease forwards;
+        }
+
+        .scroll-indicator-icon {
+            width: 1.5rem;
+            height: 2.5rem;
+            border: 2px solid currentColor;
+            border-radius: 9999px;
+            display: flex;
+            justify-content: center;
+            padding-top: 0.5rem;
+            box-sizing: border-box;
+            margin: 0 auto;
+        }
+
+        .scroll-indicator-dot {
+            width: 0.25rem;
+            height: 0.5rem;
+            background-color: currentColor;
+            border-radius: 9999px;
+            animation: scroll-bounce 2s infinite;
+            animation-delay: 1.5s;
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var indicator = document.createElement('div');
+            indicator.className = 'scroll-indicator-container';
+            indicator.innerHTML = '<div class="scroll-indicator-icon"><div class="scroll-indicator-dot"></div></div>';
+            document.body.appendChild(indicator);
+
+            function checkScroll() {
+                var hasScroll = document.documentElement.scrollHeight > window.innerHeight;
+                if (hasScroll && window.scrollY < 100) {
+                    indicator.classList.add('visible');
+                } else {
+                    indicator.classList.remove('visible');
+                }
+            }
+
+            window.addEventListener('scroll', checkScroll);
+            window.addEventListener('resize', checkScroll);
+            // Initial check
+            setTimeout(checkScroll, 500);
+        });
+    </script>
+
+</body>
+
+</html>

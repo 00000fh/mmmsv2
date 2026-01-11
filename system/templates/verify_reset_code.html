@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Code | MMMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Copy the same CSS styles from password_reset.html */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #020617 0%, #0f172a 40%, #172554 100%);
+            position: relative;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 450px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .container:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #fff;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.4;
+            position: relative;
+        }
+
+        .form-section {
+            padding: 30px;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #c8e6c9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #feb2b2;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .info {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #bbdefb;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        .code-input-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .code-input {
+            width: 50px;
+            height: 60px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8f9ff;
+            transition: all 0.3s ease;
+        }
+
+        .code-input:focus {
+            border-color: #1a3a8f;
+            box-shadow: 0 0 0 3px rgba(26, 58, 143, 0.1);
+            background: white;
+            outline: none;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 5px;
+            line-height: 1.3;
+            text-align: center;
+        }
+
+        .email-display {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .email-display i {
+            color: #1a3a8f;
+            margin-right: 8px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1a3a8f 0%, #0d1b4e 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            box-shadow: 0 5px 15px rgba(26, 58, 143, 0.2);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+            box-shadow: 0 5px 15px rgba(113, 128, 150, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(26, 58, 143, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 20px rgba(113, 128, 150, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 20px;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .links a {
+            color: #1a3a8f;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .links a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #1a3a8f;
+            transition: width 0.3s ease;
+        }
+
+        .links a:hover {
+            color: #0d1b4e;
+        }
+
+        .links a:hover::after {
+            width: 100%;
+        }
+
+        .timer {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .timer.expired {
+            color: #c62828;
+        }
+
+        .resend-link {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .resend-link a {
+            color: #1a3a8f;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .resend-link a:hover {
+            text-decoration: underline;
+        }
+
+        .resend-link a.disabled {
+            color: #a0aec0;
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                max-width: 95%;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .logo {
+                font-size: 28px;
+            }
+
+            .form-section {
+                padding: 20px;
+            }
+
+            .code-input {
+                width: 45px;
+                height: 55px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">MMMS</div>
+            <h1>Verify Your Email</h1>
+            <p>Enter the 6-digit code sent to your email</p>
+        </div>
+
+        <div class="form-section">
+            <div class="step-indicator">
+                <div class="step active"></div>
+                <div class="step active"></div>
+                <div class="step"></div>
+            </div>
+
+            <div class="messages">
+                {% if messages %}
+                {% for message in messages %}
+                <div class="{% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                    <i class="fas fa-{% if message.tags == 'error' %}exclamation-circle{% else %}check-circle{% endif %}"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="email-display">
+                <i class="fas fa-envelope"></i>
+                Code sent to: <strong>{{ email }}</strong>
+            </div>
+
+            <form method="POST" id="verifyForm">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="verification_code">
+                        <i class="fas fa-key"></i> Verification Code
+                    </label>
+                    <div class="code-input-container">
+                        <input type="text" class="code-input" maxlength="1" id="digit1" data-index="1" autofocus>
+                        <input type="text" class="code-input" maxlength="1" id="digit2" data-index="2">
+                        <input type="text" class="code-input" maxlength="1" id="digit3" data-index="3">
+                        <input type="text" class="code-input" maxlength="1" id="digit4" data-index="4">
+                        <input type="text" class="code-input" maxlength="1" id="digit5" data-index="5">
+                        <input type="text" class="code-input" maxlength="1" id="digit6" data-index="6">
+                    </div>
+                    <input type="hidden" name="verification_code" id="verification_code">
+                    <div class="help-text">Enter the 6-digit code sent to your email</div>
+                </div>
+
+                <div class="timer" id="timer">
+                    Code expires in: <span id="time">05:00</span>
+                </div>
+
+                <div class="resend-link">
+                    <a href="#" id="resendCode" class="disabled">Resend Code (60s)</a>
+                </div>
+
+                <button type="submit" class="btn" id="verifyBtn">
+                    <i class="fas fa-check-circle"></i> Verify Code
+                </button>
+
+                <button type="button" class="btn btn-secondary" onclick="window.location.href='{% url 'password_reset' %}'">
+                    <i class="fas fa-arrow-left"></i> Use Different Email
+                </button>
+            </form>
+
+            <div class="links">
+                <a href="{% url 'login' %}">Back to Login</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple particle background
+        (function () {
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            const particles = [];
+            const particleCount = 60;
+
+            // Create particles
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 2 + 1,
+                    speedX: Math.random() * 0.5 - 0.25,
+                    speedY: Math.random() * 0.5 - 0.25,
+                    color: `rgba(${100 + Math.random() * 155}, ${149 + Math.random() * 106}, ${237}, 0.2)`
+                });
+            }
+
+            // Animation loop
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    
+                    // Move particle
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    
+                    // Bounce off edges
+                    if (p.x < 0 || p.x > width) p.speedX = -p.speedX;
+                    if (p.y < 0 || p.y > height) p.speedY = -p.speedY;
+                    
+                    // Draw particle
+                    ctx.beginPath();
+                    ctx.fillStyle = p.color;
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            // Handle resize
+            window.addEventListener('resize', function() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            animate();
+        })();
+
+        // Code input handling
+        const codeInputs = document.querySelectorAll('.code-input');
+        const hiddenInput = document.getElementById('verification_code');
+        
+        codeInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                // Auto-focus next input
+                if (e.target.value.length === 1 && index < codeInputs.length - 1) {
+                    codeInputs[index + 1].focus();
+                }
+                
+                // Update hidden input
+                updateHiddenInput();
+            });
+            
+            input.addEventListener('keydown', (e) => {
+                // Handle backspace
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    codeInputs[index - 1].focus();
+                }
+            });
+            
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pastedData = e.clipboardData.getData('text').trim();
+                
+                if (/^\d{6}$/.test(pastedData)) {
+                    for (let i = 0; i < 6; i++) {
+                        codeInputs[i].value = pastedData[i];
+                    }
+                    codeInputs[5].focus();
+                    updateHiddenInput();
+                }
+            });
+        });
+        
+        function updateHiddenInput() {
+            const code = Array.from(codeInputs).map(input => input.value).join('');
+            hiddenInput.value = code;
+        }
+
+        // Timer functionality
+        let timeLeft = 300; // 5 minutes in seconds
+        const timerElement = document.getElementById('time');
+        const timerContainer = document.getElementById('timer');
+        const resendLink = document.getElementById('resendCode');
+        let resendCooldown = 60; // 60 seconds cooldown for resend
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 0) {
+                timerContainer.classList.add('expired');
+                timerElement.textContent = 'Expired';
+                clearInterval(timerInterval);
+                return;
+            }
+            
+            timeLeft--;
+        }
+        
+        function updateResendTimer() {
+            if (resendCooldown <= 0) {
+                resendLink.textContent = 'Resend Code';
+                resendLink.classList.remove('disabled');
+                clearInterval(resendInterval);
+                return;
+            }
+            
+            resendLink.textContent = `Resend Code (${resendCooldown}s)`;
+            resendCooldown--;
+        }
+        
+        // Start timers
+        let timerInterval = setInterval(updateTimer, 1000);
+        let resendInterval = setInterval(updateResendTimer, 1000);
+        
+        // Resend code functionality
+        resendLink.addEventListener('click', async (e) => {
+            e.preventDefault();
+            
+            if (resendLink.classList.contains('disabled')) {
+                return;
+            }
+            
+            try {
+                const verifyBtn = document.getElementById('verifyBtn');
+                verifyBtn.classList.add('loading');
+                verifyBtn.disabled = true;
+                verifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+                
+                // Call API to resend code
+                const response = await fetch('{% url "password_reset" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    },
+                    body: `email={{ email|urlencode }}&resend=true`
+                });
+                
+                if (response.ok) {
+                    // Reset timers
+                    timeLeft = 300;
+                    resendCooldown = 60;
+                    timerContainer.classList.remove('expired');
+                    
+                    // Clear inputs
+                    codeInputs.forEach(input => input.value = '');
+                    hiddenInput.value = '';
+                    codeInputs[0].focus();
+                    
+                    alert('New verification code sent! Check your email.');
+                } else {
+                    alert('Failed to resend code. Please try again.');
+                }
+            } catch (error) {
+                alert('Error resending code. Please try again.');
+            } finally {
+                verifyBtn.classList.remove('loading');
+                verifyBtn.disabled = false;
+                verifyBtn.innerHTML = '<i class="fas fa-check-circle"></i> Verify Code';
+            }
+        });
+
+        // Form validation
+        document.getElementById('verifyForm').addEventListener('submit', function(e) {
+            const code = hiddenInput.value;
+            
+            if (!code || code.length !== 6 || !/^\d{6}$/.test(code)) {
+                e.preventDefault();
+                alert('Please enter a valid 6-digit verification code.');
+                return;
+            }
+            
+            // Show loading state
+            const verifyBtn = document.getElementById('verifyBtn');
+            verifyBtn.classList.add('loading');
+            verifyBtn.disabled = true;
+            verifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+        });
+
+        // Auto-dismiss messages after 5 seconds
+        setTimeout(function() {
+            const messages = document.querySelectorAll('.error, .success');
+            messages.forEach(function(message) {
+                message.style.opacity = '0';
+                setTimeout(function() {
+                    if (message.parentElement) {
+                        message.remove();
+                    }
+                }, 500);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
